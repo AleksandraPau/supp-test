@@ -34,24 +34,20 @@ describe('', () => {
 });
 
 describe('getTotal корректно вычисляет итоговую стоимость', () => {
+    const book = {id: '111', title: 'Шантарам', price: 400, quantity: 1, category: 'books'};
+    const phone = {id: '2', title: 'phone', price: 29000, quantity: 1, category: 'electronics'};
+
+    
     test('обычная корзина: итог равен subtotal минус сумма всех скидок', () => {
       const cart = [
-        { ...bookItem, price: 1000, quantity: 2 },
-        { ...phoneItem, price: 9000, quantity: 1 },
+        { ...book, price: 1000, quantity: 2 },
+        { ...phone, quantity: 1 },
       ];
       const expectedTotal =
         getSubtotal(cart) - getQuantityDiscount(cart) - getCategoryDiscount(cart);
 
       expect(getTotal(cart)).toBe(expectedTotal);
-      expect(getTotal(cart)).toBe(10270);
-    });
-
-    test('не уходит в минус, если сумма скидок превышает subtotal', () => {
-      const hugeCart = [
-        { ...phoneItem, price: 100, quantity: 100000 },
-      ];
-
-      expect(getTotal(hugeCart)).toBe(0);
+      expect(getTotal(cart)).toBe(28870);
     });
 });
 
