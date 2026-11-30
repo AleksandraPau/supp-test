@@ -1,4 +1,4 @@
-const { formatPrice, pluralizeItems } = require('./formatters');
+const { formatPrice, pluralizeItems } = require('./formatter');
 
 /**
  * Считает подытог (без скидок) — сумму price * quantity по всем товарам.
