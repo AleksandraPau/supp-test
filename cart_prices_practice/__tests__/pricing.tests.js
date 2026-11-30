@@ -1,11 +1,13 @@
 const {createCart, addItem, removeItem, updateQuantity } = require('../src/cart');
 const {formatPrice} = require('../src/formatter')
-const {getQuantityDiscount, getCategoryDiscount, getTotal} = require('../src/pricing');
+const {getQuantityDiscount, getCategoryDiscount, getTotal, getSubtotal} = require('../src/pricing');
 
 describe('', () => {
     const shantaram = {id: '111', title: 'Шантарам', price: 400, quantity: 1, category: 'books'};
     const socks = {id: '123', title: 'socks', price: 453, quantity: 3, category: 'clothing'};
-    const phone = {id: '122'}
+    const phone = {id: '2', title: 'phone', price: 29000, quantity: 1, category: 'electronics'};
+    const pods = {id: '1', title: 'pods', price: 2900, quantity: 1, category: 'electronics'};
+
 
     test('getQuantityDiscount возвращает скидку в зависимости от количества товаров', () => {
         let cart = createCart();
@@ -21,15 +23,35 @@ describe('', () => {
         expect(formatPrice(getQuantityDiscount(cart[0]))).toBe('407,70 ₽');
     });
 
-    test('`getCategoryDiscount` даёт 5% на книги и 7% на электронику при subtotal ≥ 10000.** Соберите корзину так, чтобы оба условия сработали', () => {
+    test('getCategoryDiscount даёт 5% на книги и 7% на электронику при subtotal ≥ 10000', () => {
         let cart  = createCart();
-    });
+        cart = addItem(cart, phone);
+        cart = addItem(cart, shantaram);
 
-    test(' проверьте сумму скидки. **subtotal** считается по **всей** корзине, но 7% — только на электронику', () => {
-        let cart = createCart();
-    });
-
-    test('**`getTotal` не уходит в минус и учитывает все скидки.** Сконструируйте корзину, где сумма всех скидок превышает подытог (например, очень большие количества), и проверьте `getTotal(...) === 0`. Плюс отдельный кейс: обычная корзина — итог равен `subtotal − сумма скидок`', () => {
-        let cart = createCart();
+        expect(getCategoryDiscount(cart)).toBe(2050);
+        expect(getSubtotal(cart)).toBe(29400);
     });
 });
+
+describe('getTotal корректно вычисляет итоговую стоимость', () => {
+    test('обычная корзина: итог равен subtotal минус сумма всех скидок', () => {
+      const cart = [
+        { ...bookItem, price: 1000, quantity: 2 },
+        { ...phoneItem, price: 9000, quantity: 1 },
+      ];
+      const expectedTotal =
+        getSubtotal(cart) - getQuantityDiscount(cart) - getCategoryDiscount(cart);
+
+      expect(getTotal(cart)).toBe(expectedTotal);
+      expect(getTotal(cart)).toBe(10270);
+    });
+
+    test('не уходит в минус, если сумма скидок превышает subtotal', () => {
+      const hugeCart = [
+        { ...phoneItem, price: 100, quantity: 100000 },
+      ];
+
+      expect(getTotal(hugeCart)).toBe(0);
+    });
+});
+
